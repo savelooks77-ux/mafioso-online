@@ -169,15 +169,11 @@ main{max-width:760px;padding:38px 20px 58px}
 .scene{perspective:1200px}
 .card{will-change:transform}
 .card .face{transition:opacity .45s ease}
-/* Spy card uses the exact same 3D flip transform as every other card.
-   Keep reveal effects on the card face/content so they cannot override its rotation. */
-.card.spy-card{transform-style:preserve-3d}
-.card.spy-card.flip{transform:rotateY(180deg)!important;filter:drop-shadow(0 0 18px rgba(255,30,55,.8))}
-.card.spy-card .face.front{transform:rotateY(180deg)}
-.card.spy-card .face.back{transform:rotateY(0deg)}
-.card.spy-card.flip .face.front{box-shadow:0 0 34px rgba(255,30,55,.8),inset 0 0 0 2px rgba(255,70,90,.45)}
-.card.spy-card.flip .big{animation:spy-title-in .8s .48s both;text-shadow:0 0 8px #ff2a45,0 0 24px rgba(255,42,69,.85)}
-.card.spy-card.flip .story{animation:spy-copy-in .75s .65s both}
+/* Spy reveal styling is attached to the scene, never overrides the card's flip transform. */
+.scene.spy-scene .card.flip{filter:drop-shadow(0 0 20px rgba(255,30,55,.85))}
+.scene.spy-scene .card.flip .face.front{box-shadow:0 0 34px rgba(255,30,55,.8),inset 0 0 0 2px rgba(255,70,90,.45)}
+.scene.spy-scene .card.flip .big{animation:spy-title-in .8s .45s both;text-shadow:0 0 8px #ff2a45,0 0 24px rgba(255,42,69,.85)}
+.scene.spy-scene .card.flip .story{animation:spy-copy-in .75s .6s both}
 @keyframes spy-title-in{0%{opacity:0;transform:translateY(14px) scale(.88);filter:blur(7px)}65%{opacity:1;transform:translateY(-2px) scale(1.06);filter:blur(0)}100%{opacity:1;transform:none}}
 @keyframes spy-copy-in{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 </style>
@@ -225,7 +221,7 @@ function lobby(){var h=st.me===st.host,o='';[1,2,3,5,7,10,15].forEach(function(m
 function cp(){try{navigator.clipboard.writeText(location.origin+'/#'+st.code);document.getElementById('cp').textContent='اتنسخ ✓'}catch(e){}}
 function roster(){return '<div class="panel roster-panel"><h3>المشاركون في القضية</h3><div class="role-roster">'+st.players.map(function(p){var ch=character(p.character);return '<div class="role-tile">'+(ch?'<img src="characters/'+ch.file+'" alt="">':'<div class="role-placeholder">؟</div>')+'<b>'+esc(p.name)+'</b><small>'+(st.phase==='lobby'?'بانتظار بدء الجولة':'الدور سري')+'</small></div>'}).join('')+'</div></div>'}
 function play(){var y=st.you;if(!y)return $('<h2>الجولة بدأت</h2><p>انضممت بعد بداية الجولة. استنى الجولة القادمة.</p>');
- $('<h2>بطاقتك السرية</h2><p>اقلب بطاقتك لمعرفة دورك ومعلومات قضيتك. محتواها سري ومش هيظهر لباقي اللاعبين.</p><div class="scene"><div class="tilt"><button class="card '+(y.spy?'spy-card':'')+'" id="c" aria-label="اقلب الكارت"><div class="face back"><img class="card-portrait" src="characters/'+character(y.character).file+'" alt=""><div class="card-name">'+esc(y.displayRole||'عضو في القضية')+'</div><span>اضغط لكشف بطاقتك</span></div><div class="face front">'+(y.spy?'<div class="d" style="font-size:3.2rem">🕵️</div><div class="big">أنت الجاسوس</div><div class="story"><b>غطاؤك المهني: '+esc(y.coverRole||'شخص من فريق المكان')+'</b><br>'+esc(y.coverInfo||'استمع جيدًا وحاول الاندماج.')+'<br><br><b>عذر ممكن تستخدمه:</b><br>'+esc(y.coverLine||'كنت أؤدي مهمتي المعتادة.')+'</div>':'<div class="story">المكان</div><div class="big">'+esc(y.place)+'</div><div class="story">دورك: <b>'+esc(y.role)+'</b><br>'+esc(y.story)+'</div>')+'</div></button></div></div>'+roster()+'<div id="dyn"></div>');
+ $('<h2>بطاقتك السرية</h2><p>اقلب بطاقتك لمعرفة دورك ومعلومات قضيتك. محتواها سري ومش هيظهر لباقي اللاعبين.</p><div class="scene '+(y.spy?'spy-scene':'')+'"><div class="tilt"><button type="button" class="card" id="c" aria-label="اقلب الكارت"><div class="face back"><img class="card-portrait" src="characters/'+character(y.character).file+'" alt=""><div class="card-name">'+esc(y.displayRole||'عضو في القضية')+'</div><span>اضغط لكشف بطاقتك</span></div><div class="face front">'+(y.spy?'<div class="d" style="font-size:3.2rem">🕵️</div><div class="big">أنت الجاسوس</div><div class="story"><b>غطاؤك المهني: '+esc(y.coverRole||'شخص من فريق المكان')+'</b><br>'+esc(y.coverInfo||'استمع جيدًا وحاول الاندماج.')+'<br><br><b>عذر ممكن تستخدمه:</b><br>'+esc(y.coverLine||'كنت أؤدي مهمتي المعتادة.')+'</div>':'<div class="story">المكان</div><div class="big">'+esc(y.place)+'</div><div class="story">دورك: <b>'+esc(y.role)+'</b><br>'+esc(y.story)+'</div>')+'</div></button></div></div>'+roster()+'<div id="dyn"></div>');
  var c=document.getElementById('c');c.onclick=function(){if(cardRevealed)return;c.classList.add('flip');cardRevealed=true;if(y.spy)playRevealSound();else playSoftFlip();dsig='';dyn()}}
 function dyn(){var el=document.getElementById('dyn');if(!el)return;var on=st.players.filter(function(p){return p.on}),rc=on.filter(function(p){return p.ready}).length,mine=st.players.filter(function(p){return p.id===st.me})[0].ready,k=[st.started,rc,mine,on.length,cardRevealed].join();
  if(k===dsig)return;dsig=k;clearInterval(tm);
