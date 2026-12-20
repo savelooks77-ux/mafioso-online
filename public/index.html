@@ -170,21 +170,13 @@ main{max-width:760px;padding:38px 20px 58px}
 .card{will-change:transform}
 .card .face{transition:opacity .45s ease}
 .card.spy-card{transform-style:preserve-3d}
-.card.spy-card .face.front{transform:rotateY(0deg);opacity:0;transition:opacity .55s ease}
-.card.spy-card .face.back{opacity:1;transition:opacity .4s ease}
-.card.spy-card.flip{transform:none;animation:spy-reveal-still 1.05s ease both}
-.card.spy-card.flip .face.back{opacity:0}
-.card.spy-card.flip .face.front{opacity:1}
-.card.spy-card.flip .big{animation:spy-title-in .7s .2s both;text-shadow:0 0 8px #ff2a45,0 0 24px rgba(255,42,69,.85)}
-.card.spy-card.flip .story{animation:spy-copy-in .65s .35s both}
-@keyframes spy-title-in{0%{opacity:0;transform:translateY(12px) scale(.92);filter:blur(5px)}65%{opacity:1;transform:translateY(-2px) scale(1.04);filter:blur(0)}100%{opacity:1;transform:none}}
-@keyframes spy-copy-in{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
-@keyframes spy-reveal-still{
-  0%{filter:drop-shadow(0 0 0 rgba(255,30,55,0));transform:scale(1)}
-  35%{filter:drop-shadow(0 0 22px rgba(255,30,55,.75));transform:scale(1.045)}
-  65%{filter:drop-shadow(0 0 30px rgba(255,30,55,.9));transform:scale(1.025)}
-  100%{filter:drop-shadow(0 0 13px rgba(255,30,55,.4));transform:scale(1)}
-}
+.card.spy-card .face.front{transform:rotateY(180deg);opacity:1}
+.card.spy-card .face.back{transform:rotateY(0deg);opacity:1}
+.card.spy-card.flip{animation:spy-reveal 1.25s cubic-bezier(.18,.82,.22,1) both}
+.card.spy-card.flip .big{animation:spy-title-in .8s .48s both;text-shadow:0 0 8px #ff2a45,0 0 24px rgba(255,42,69,.85)}
+.card.spy-card.flip .story{animation:spy-copy-in .75s .65s both}
+@keyframes spy-title-in{0%{opacity:0;transform:translateY(14px) scale(.88);filter:blur(7px)}65%{opacity:1;transform:translateY(-2px) scale(1.06);filter:blur(0)}100%{opacity:1;transform:none}}
+@keyframes spy-copy-in{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 @media(max-width:620px){
  .home-shell{margin-inline:auto}
  .home-panel{padding:17px 14px}
@@ -195,7 +187,8 @@ main{max-width:760px;padding:38px 20px 58px}
 }
 @media(prefers-reduced-motion:reduce){
  .card,.card .face,.btn,.home-panel{transition:none!important}
- .card.spy-card.flip{animation:none!important}
+ /* Keep the spy reveal visible even when reduced motion is enabled. */
+ .card.spy-card.flip{animation:spy-reveal .55s ease both!important}
 }
 
 </style>
