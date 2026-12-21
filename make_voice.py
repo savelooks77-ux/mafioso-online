@@ -8,7 +8,7 @@ async def main():
     for c in clues:
         text = re.sub(r'^الدليل [^:]*:\s*', '', c)
         name = hashlib.md5(text.encode()).hexdigest() + '.mp3'
-        await edge_tts.Communicate(text, 'ar-EG-SalmaNeural', rate='-10%').save('public/voice/' + name)
+        await edge_tts.Communicate(text, 'ar-EG-SalmaNeural', rate='-18%', pitch='-3Hz', volume='-5%').save('public/voice/' + name)
         index[text] = name
     json.dump(index, open('public/voice/index.json', 'w', encoding='utf8'), ensure_ascii=False)
     print('تم', len(index))
